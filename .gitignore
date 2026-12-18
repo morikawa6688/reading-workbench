@@ -1,0 +1,14 @@
+# 用户本地数据（含 Gemini API Key、个人笔记、导入的书籍与字体）
+resources/
+
+# 本地快捷方式与系统临时文件
+*.lnk
+Thumbs.db
+.DS_Store
+
+# Python 缓存与本地环境变量
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*

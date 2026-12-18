@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>读书笔记 · 工作台</title>
+  <link rel="icon" href="book.ico" />
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Forest-Green Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4.5C2 3.67 2.67 3 3.5 3H9.5C11.7 3 13.5 4.3 14 6C14.5 4.3 16.3 3 18.5 3H24.5C25.33 3 26 3.67 26 4.5V18.5C26 19.33 25.33 20 24.5 20H17.5C15.8 20 14.4 20.8 14 21.8C13.6 20.8 12.2 20 10.5 20H3.5C2.67 20 2 19.33 2 18.5V4.5Z"/>
+            <path d="M14 6V21.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">读书笔记</div>
+          <div class="brand-sub">— 工作台 —</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L10 3.5L17 9.5V16.5C17 17.05 16.55 17.5 16 17.5H4C3.45 17.5 3 17.05 3 16.5V9.5Z"/>
+              <path d="M7.5 17.5V11.5H12.5V17.5"/>
+            </svg>
+          </span>
+          <span>首页</span>
+        </button>
+
+        <button class="nav-item" data-view="bookshelf">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 4.5C2.5 3.95 2.95 3.5 3.5 3.5H7.5C8.88 3.5 10 4.62 10 6V16.5C10 15.67 9.33 15 8.5 15H3.5C2.95 15 2.5 14.55 2.5 14V4.5Z"/>
+              <path d="M17.5 4.5C17.5 3.95 17.05 3.5 16.5 3.5H12.5C11.12 3.5 10 4.62 10 6V16.5C10 15.67 10.67 15 11.5 15H16.5C17.05 15 17.5 14.55 17.5 14V4.5Z"/>
+            </svg>
+          </span>
+          <span>我的书架</span>
+        </button>
+
+        <button class="nav-item" data-view="excerpts">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="14" height="12" rx="2"/>
+              <path d="M6.5 8.5H13.5M6.5 11.5H11"/>
+            </svg>
+          </span>
+          <span>摘录卡片</span>
+        </button>
+
+        <button class="nav-item" data-view="notes">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 3.5H15C15.55 3.5 16 3.95 16 4.5V15.5C16 16.05 15.55 16.5 15 16.5H5C4.45 16.5 4 16.05 4 15.5V4.5C4 3.95 4.45 3.5 5 3.5Z"/>
+              <path d="M7 7.5H13M7 10.5H13M7 13.5H10.5"/>
+            </svg>
+          </span>
+          <span>章节笔记</span>
+        </button>
+
+        <button class="nav-item" data-view="actions">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="13" height="13" rx="2"/>
+              <path d="M7 10.2L9.2 12.4L13.5 7.8"/>
+            </svg>
+          </span>
+          <span>阅读计划</span>
+        </button>
+
+        <button class="nav-item" data-view="review">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 15.5V11M8.5 15.5V7.5M12.5 15.5V9.5M16.5 15.5V4.5"/>
+            </svg>
+          </span>
+          <span>年度回顾</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-quick-upload">
+        <button class="btn-sidebar-upload" id="sidebarUploadBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13V4M10 4L6.5 7.5M10 4L13.5 7.5"/>
+            <path d="M3.5 13.5V15.5C3.5 16.05 3.95 16.5 4.5 16.5H15.5C16.05 16.5 16.5 16.05 16.5 15.5V13.5"/>
+          </svg>
+          <span>导入书籍</span>
+        </button>
+        <div class="sidebar-upload-hint">支持 EPUB / PDF / TXT</div>
+
+        <button class="btn-sidebar-export" id="sidebarExportBtn" title="资料下载">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 4V13M10 13L6.5 9.5M10 13L13.5 9.5"/>
+            <path d="M3.5 13.5V15.5C3.5 16.05 3.95 16.5 4.5 16.5H15.5C16.05 16.5 16.5 16.05 16.5 15.5V13.5"/>
+          </svg>
+          <span>资料下载</span>
+        </button>
+        <div class="sidebar-upload-hint">全部 / 书籍 / 笔记分开打包</div>
+      </div>
+
+      <!-- Subtle decorative desk silhouette at bottom of sidebar -->
+      <div class="sidebar-vignette" aria-hidden="true">
+        <svg viewBox="0 0 220 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="118" cy="52" r="24" stroke="rgba(229,215,186,0.22)" stroke-width="1.5"/>
+          <ellipse cx="118" cy="52" rx="11" ry="24" stroke="rgba(229,215,186,0.16)" stroke-width="1.2"/>
+          <path d="M94 52H142" stroke="rgba(229,215,186,0.16)" stroke-width="1.2"/>
+          <path d="M134 31C144 43 144 64 130 76C122 82 110 83 102 79" stroke="rgba(229,215,186,0.28)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M118 81V94M105 94H131" stroke="rgba(229,215,186,0.28)" stroke-width="2" stroke-linecap="round"/>
+          <rect x="26" y="76" width="16" height="44" rx="2" fill="rgba(229,215,186,0.1)" stroke="rgba(229,215,186,0.2)"/>
+          <rect x="44" y="82" width="14" height="38" rx="2" fill="rgba(229,215,186,0.08)" stroke="rgba(229,215,186,0.18)"/>
+          <rect x="86" y="96" width="84" height="10" rx="2" fill="rgba(229,215,186,0.12)" stroke="rgba(229,215,186,0.2)"/>
+          <rect x="92" y="106" width="76" height="11" rx="2" fill="rgba(229,215,186,0.09)" stroke="rgba(229,215,186,0.18)"/>
+          <path d="M0 120H220" stroke="rgba(229,215,186,0.18)" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Warm Parchment Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <p class="page-subtitle">记录阅读 · 沉淀思考</p>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="9" cy="9" r="5.5"/>
+              <path d="M13.5 13.5L17 17"/>
+            </svg>
+            <input type="text" id="globalSearchInput" placeholder="搜索书籍、笔记或摘录" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Hidden file input shared by all upload triggers -->
+      <input type="file" id="bookFileInput" accept=".epub,.pdf,.txt,.md" multiple hidden />
+
+      <!-- Dynamic View Container -->
+      <main class="content-scroll" id="viewContainer"></main>
+    </div>
+  </div>
+
+  <!-- Immersive Reader Overlay -->
+  <div class="reader-overlay hidden" id="readerOverlay">
+    <header class="reader-topbar">
+      <div class="reader-topbar-left">
+        <button class="reader-btn" id="readerBackBtn" title="返回工作台">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.5 4.5L7 10L12.5 15.5"/>
+          </svg>
+          <span>返回工作台</span>
+        </button>
+        <button class="reader-btn icon-only" id="readerTocToggleBtn" title="目录">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M3.5 5.5H16.5M3.5 10H16.5M3.5 14.5H12"/>
+          </svg>
+        </button>
+        <div class="reader-book-meta">
+          <span class="reader-book-title" id="readerBookTitle">书名</span>
+          <span class="reader-chapter-label" id="readerChapterLabel">章节</span>
+        </div>
+      </div>
+
+      <div class="reader-topbar-right">
+        <div class="reader-font-controls" id="readerFontControls">
+          <select class="reader-font-select" id="readerFontSelect" title="切换阅读字体"></select>
+          <button class="reader-btn small" id="importFontBtn" title="导入本地字体 (.ttf / .otf / .woff2)">+ 字体</button>
+          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" hidden />
+          <button class="reader-btn small" id="fontDecBtn" title="缩小字号">A-</button>
+          <button class="reader-btn small" id="fontIncBtn" title="增大字号">A+</button>
+        </div>
+        <div class="reader-pdf-controls hidden" id="readerPdfControls">
+          <button class="reader-btn small" id="pdfZoomOutBtn" title="缩小">-</button>
+          <span class="pdf-zoom-label" id="pdfZoomLabel">110%</span>
+          <button class="reader-btn small" id="pdfZoomInBtn" title="放大">+</button>
+        </div>
+        <div class="reader-theme-switcher" title="阅读主题">
+          <button class="theme-dot theme-paper active" data-theme="paper" title="羊皮纸"></button>
+          <button class="theme-dot theme-sage" data-theme="sage" title="护眼绿"></button>
+          <button class="theme-dot theme-night" data-theme="night" title="夜间"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="reader-body">
+      <!-- TOC Drawer -->
+      <aside class="reader-toc-drawer" id="readerTocDrawer">
+        <div class="toc-header">
+          <span>目录</span>
+          <span class="toc-format-badge" id="readerFormatBadge">EPUB</span>
+        </div>
+        <div class="toc-list" id="readerTocList"></div>
+      </aside>
+
+      <!-- Main Reading Stage -->
+      <div class="reader-stage" id="readerStage">
+        <!-- Text / EPUB content container -->
+        <article class="reader-article" id="readerArticle"></article>
+
+        <!-- PDF canvas + selectable text layer container -->
+        <div class="reader-pdf-wrapper hidden" id="readerPdfWrapper">
+          <div class="pdf-page-stage" id="pdfPageStage">
+            <canvas id="pdfCanvas"></canvas>
+            <div class="pdf-text-layer" id="pdfTextLayer"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Chapter / Page Navigation -->
+        <footer class="reader-footer-nav">
+          <button class="reader-nav-btn" id="readerPrevBtn">← 上一章</button>
+          <div class="reader-progress-wrap">
+            <span id="readerProgressText">1 / 1</span>
+            <div class="reader-progress-bar">
+              <div class="reader-progress-fill" id="readerProgressFill"></div>
+            </div>
+          </div>
+          <button class="reader-nav-btn" id="readerNextBtn">下一章 →</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Subtle Eye-Care Reminder (every 30 min) -->
+    <div class="reader-eyecare-hint" id="readerEyeCareHint" role="status" aria-live="polite">
+      <span class="eyecare-dot" aria-hidden="true"></span>
+      <span id="readerEyeCareText">已阅读 30 分钟，远眺片刻让眼睛歇一会</span>
+      <button type="button" class="eyecare-close" id="readerEyeCareCloseBtn" title="知道了" aria-label="关闭护眼提示">×</button>
+    </div>
+
+    <!-- Subtle Bottom-Right Minute-Only Reading Timer & Book Notes Shortcut -->
+    <div class="reader-timer-subtle" id="readerTimerWidget">
+      <button class="reader-subtle-link" id="readerNotesBtn" title="查看本书章节笔记">章节笔记</button>
+      <span class="reader-subtle-sep">·</span>
+      <span id="readerTimerClock">已读 0 分钟</span>
+      <button class="timer-subtle-toggle" id="timerPauseBtn">暂停</button>
+    </div>
+  </div>
+
+  <!-- Custom Right-Click Context Menu for Selected Text -->
+  <div class="context-menu hidden" id="readerContextMenu" role="menu">
+    <div class="context-menu-preview" id="contextMenuPreview"></div>
+    <button class="context-menu-item primary" data-action="excerpt-quick">
+      <span class="cm-icon">❝</span>
+      <span>添加到摘录卡片</span>
+    </button>
+    <button class="context-menu-item" data-action="excerpt-note">
+      <span class="cm-icon">✎</span>
+      <span>添加到摘录卡片（写批注…）</span>
+    </button>
+    <button class="context-menu-item" data-action="chapter-note">
+      <span class="cm-icon">▤</span>
+      <span>保存到章节笔记</span>
+    </button>
+    <button class="context-menu-item primary" data-action="gemini-passage">
+      <span class="cm-icon">✦</span>
+      <span>Gemini 汇总此段到笔记</span>
+    </button>
+    <button class="context-menu-item" data-action="action-item">
+      <span class="cm-icon">☑</span>
+      <span>加入阅读计划</span>
+    </button>
+    <div class="context-menu-divider"></div>
+    <button class="context-menu-item" data-action="copy">
+      <span class="cm-icon">⎘</span>
+      <span>复制选中文本</span>
+    </button>
+  </div>
+
+  <!-- Custom Right-Click Context Menu for Reader TOC Chapters -->
+  <div class="context-menu hidden" id="tocContextMenu" role="menu">
+    <div class="context-menu-preview" id="tocContextMenuTitle"></div>
+    <button class="context-menu-item primary" data-toc-action="gemini-chapter">
+      <span class="cm-icon">✦</span>
+      <span>Gemini 汇总本章到笔记</span>
+    </button>
+    <button class="context-menu-item" data-toc-action="jump">
+      <span class="cm-icon">📖</span>
+      <span>跳转到本章</span>
+    </button>
+  </div>
+
+  <!-- Custom Right-Click Context Menu for Book Cards -->
+  <div class="context-menu hidden" id="bookContextMenu" role="menu">
+    <div class="context-menu-preview" id="bookContextMenuTitle"></div>
+    <button class="context-menu-item" data-book-action="open">
+      <span class="cm-icon">📖</span>
+      <span>打开阅读</span>
+    </button>
+    <button class="context-menu-item primary" data-book-action="summarize-book">
+      <span class="cm-icon">✦</span>
+      <span>总结整本书到章节笔记</span>
+    </button>
+    <button class="context-menu-item" data-book-action="edit-tags">
+      <span class="cm-icon">🏷</span>
+      <span>设置书籍标签</span>
+    </button>
+    <button class="context-menu-item" data-book-action="set-reading">
+      <span class="cm-icon">⏳</span>
+      <span>设为「在读」</span>
+    </button>
+    <button class="context-menu-item" data-book-action="set-finished">
+      <span class="cm-icon">✓</span>
+      <span>设为「已读」</span>
+    </button>
+    <div class="context-menu-divider"></div>
+    <button class="context-menu-item danger-item" data-book-action="delete">
+      <span class="cm-icon">×</span>
+      <span>从书架移除</span>
+    </button>
+  </div>
+
+  <!-- Import Book Action Menu -->
+  <div class="context-menu hidden" id="importBookMenu" role="menu">
+    <button class="context-menu-item primary" data-import-action="local">
+      <span class="cm-icon">📂</span>
+      <span>从本地导入书籍</span>
+    </button>
+    <button class="context-menu-item" data-import-action="zlibrary">
+      <span class="cm-icon">↗</span>
+      <span>打开 Z-Library 找书</span>
+    </button>
+  </div>
+
+  <!-- Export / Package Action Menu -->
+  <div class="context-menu hidden" id="exportDataMenu" role="menu">
+    <button class="context-menu-item primary" data-export-mode="all">
+      <span class="cm-icon">📦</span>
+      <span>打包全部（书籍 + 笔记）</span>
+    </button>
+    <div class="context-menu-divider"></div>
+    <button class="context-menu-item" data-export-mode="books">
+      <span class="cm-icon">📚</span>
+      <span>仅打包所有书籍</span>
+    </button>
+    <button class="context-menu-item" data-export-mode="notes">
+      <span class="cm-icon">📝</span>
+      <span>仅打包所有笔记</span>
+    </button>
+  </div>
+
+  <!-- Modal Dialog (for Excerpt with Note / New Note / New Action) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">添加摘录卡片</h3>
+        <button class="modal-close" id="modalCloseBtn">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Subtle Global Fullscreen Toggle (Bottom-Right) -->
+  <button class="fullscreen-fab" id="fullscreenToggleBtn" title="进入全屏" aria-label="切换全屏">
+    <svg id="fsIconEnter" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5"/>
+    </svg>
+    <svg id="fsIconExit" class="hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7.5 3.5V7.5H3.5M16.5 7.5H12.5V3.5M12.5 16.5V12.5H16.5M3.5 12.5H7.5V16.5"/>
+    </svg>
+  </button>
+
+  <script type="module" src="js/app.js?v=16"></script>
+</body>
+</html>

@@ -93,6 +93,7 @@ export function getGeminiConfig() {
     model,
     thinkingLevel: saved.thinkingLevel || 'LOW',
     summaryMode: saved.summaryMode === 'web' ? 'web' : 'api',
+    hideAiSettings: Boolean(saved.hideAiSettings),
     promptCategory,
     promptTemplates,
     baseUrl: (saved.baseUrl || 'https://generativelanguage.googleapis.com').replace(/\/+$/, ''),

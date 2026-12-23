@@ -8,7 +8,7 @@
  */
 
 import { store } from './store.js?v=14';
-import { summarizeWithGemini, buildSummaryPrompt, getGeminiConfig, saveGeminiConfig, PROMPT_CATEGORIES } from './ai.js?v=11';
+import { summarizeWithGemini, buildSummaryPrompt, getGeminiConfig, saveGeminiConfig, PROMPT_CATEGORIES } from './ai.js?v=14';
 
 const BUILTIN_FONTS = [
   {
@@ -355,6 +355,10 @@ export class ReaderController {
   }
 
   showContextMenu(x, y, text) {
+    const geminiItem = this.contextMenu.querySelector('[data-action="gemini-passage"]');
+    if (geminiItem) {
+      geminiItem.classList.toggle('hidden', getGeminiConfig().hideAiSettings);
+    }
     this.contextMenuPreview.textContent = `“${text}”`;
     this.contextMenu.classList.remove('hidden');
 
@@ -371,6 +375,10 @@ export class ReaderController {
   }
 
   showTocContextMenu(x, y, target) {
+    const geminiItem = this.tocContextMenu.querySelector('[data-toc-action="gemini-chapter"]');
+    if (geminiItem) {
+      geminiItem.classList.toggle('hidden', getGeminiConfig().hideAiSettings);
+    }
     this.pendingTocTarget = target;
     this.tocContextMenuTitle.textContent = target.title;
     this.tocContextMenu.classList.remove('hidden');
@@ -400,6 +408,10 @@ export class ReaderController {
   async runGeminiSummary({ mode, chapterTitle, text, categoryId, forceWeb = false }) {
     if (!this.currentBook) return;
     const cfg = getGeminiConfig();
+    if (cfg.hideAiSettings) {
+      this.onToast('AI 总结设置已隐藏，可在「章节笔记 → Gemini 配置」中重新开启');
+      return;
+    }
     const useWeb = forceWeb || cfg.summaryMode === 'web';
 
     if (!useWeb && !cfg.apiKey) {
@@ -439,19 +451,16 @@ export class ReaderController {
         return;
       }
 
-      const copyPrompt = async (openTab = false) => {
+      const copyPrompt = async () => {
         try {
           await navigator.clipboard.writeText(promptStr);
-          this.onToast('已复制「提示词 + 原文」到剪贴板，去 Gemini 网页版粘贴发送即可');
+          this.onToast('已复制「提示词 + 原文」到剪贴板，未自动跳转网页');
         } catch (_) {
-          this.onToast('自动复制受限，请点击下方「复制提示词与原文」');
-        }
-        if (openTab) {
-          window.open('https://gemini.google.com/app', '_blank', 'noopener');
+          this.onToast('自动复制受限，请点击下方「重新复制提示词与原文」');
         }
       };
 
-      copyPrompt(true);
+      copyPrompt();
 
       this.onOpenModal({
         title: mode === 'passage' ? '✦ 网页版 Pro 总结：选中段落' : `✦ 网页版 Pro 总结：${chapterTitle}`,
@@ -461,10 +470,9 @@ export class ReaderController {
             <div class="filter-tabs" id="summaryCatTabs">${catTabsHtml}</div>
           </div>
           <div style="background:rgba(88,116,83,0.08);border:1px solid rgba(88,116,83,0.22);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--ink-secondary);line-height:1.6;margin-bottom:12px;">
-            已自动复制「提示词 + 原文」并打开 <strong>Gemini 网页版</strong>：在对话窗口 <strong>Ctrl + V</strong> 发送，用你的 Pro 模型生成后，把结果粘贴到下方即可归档。
+            已自动复制「提示词 + 原文」到剪贴板（默认不自动跳转 Gemini 页面）。如需使用，请自行在对话窗口粘贴发送，将生成结果粘贴到下方即可归档。
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
               <button type="button" class="btn-secondary" id="webRecopyBtn" style="padding:4px 10px;font-size:12px;">📋 重新复制提示词与原文</button>
-              <button type="button" class="btn-secondary" id="webOpenTabBtn" style="padding:4px 10px;font-size:12px;">↗ 打开 Gemini 网页版</button>
             </div>
           </div>
           <div class="form-group">
@@ -494,10 +502,7 @@ export class ReaderController {
             this.runGeminiSummary({ mode, chapterTitle, text, categoryId: nextCat, forceWeb: true });
           });
 
-          document.getElementById('webRecopyBtn').addEventListener('click', () => copyPrompt(false));
-          document.getElementById('webOpenTabBtn').addEventListener('click', () => {
-            window.open('https://gemini.google.com/app', '_blank', 'noopener');
-          });
+          document.getElementById('webRecopyBtn').addEventListener('click', () => copyPrompt());
           const mdInput = document.getElementById('webImportMdInput');
           document.getElementById('webImportMdBtn').addEventListener('click', () => mdInput.click());
           mdInput.addEventListener('change', async (e) => {

@@ -4,9 +4,9 @@
 
 import { store } from './store.js?v=14';
 import { parseLocalBookFile } from './parsers.js?v=14';
-import { ReaderController } from './reader.js?v=13';
+import { ReaderController } from './reader.js?v=14';
 import { exportWorkspaceZip } from './exporter.js?v=1';
-import { GEMINI_MODELS, THINKING_LEVELS, PROMPT_CATEGORIES, getDefaultPromptByCategory, getActivePrompt, getGeminiConfig, saveGeminiConfig, listAvailableModels, summarizeWithGemini, buildSummaryPrompt } from './ai.js?v=13';
+import { GEMINI_MODELS, THINKING_LEVELS, PROMPT_CATEGORIES, getDefaultPromptByCategory, getActivePrompt, getGeminiConfig, saveGeminiConfig, listAvailableModels, summarizeWithGemini, buildSummaryPrompt } from './ai.js?v=14';
 
 let currentView = 'dashboard';
 let shelfFilter = 'reading'; // 'reading' | 'finished' | 'all'
@@ -337,46 +337,52 @@ function openGeminiSettingsModal(onSaved) {
   openModal({
     title: '✦ Gemini 配置',
     html: `
-      <div class="form-group">
-        <label class="form-label">总结方式</label>
-        <select class="form-select" id="geminiSummaryModeSelect">
-          <option value="web" ${cfg.summaryMode === 'web' ? 'selected' : ''}>使用 Gemini 网页版（Pro 会员 · 免 API 复制联动）</option>
-          <option value="api" ${cfg.summaryMode !== 'web' ? 'selected' : ''}>使用 Gemini API（后台自动生成）</option>
-        </select>
+      <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:rgba(88,116,83,0.08);border:1px solid rgba(88,116,83,0.2);border-radius:9px;">
+        <label for="geminiHideAiToggle" style="font-size:13px;color:var(--ink-primary);cursor:pointer;margin:0;">隐藏所有 AI 总结设置</label>
+        <input type="checkbox" id="geminiHideAiToggle" ${cfg.hideAiSettings ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;" />
       </div>
-      <div id="geminiApiFieldsGroup" class="${cfg.summaryMode === 'web' ? 'hidden' : ''}">
+      <div id="geminiAllAiSettingsGroup" class="${cfg.hideAiSettings ? 'hidden' : ''}">
         <div class="form-group">
-          <label class="form-label">Gemini API Key（仅保存在当前浏览器本地）</label>
-          <input type="password" class="form-input" id="geminiKeyInput" value="${escapeHtml(cfg.apiKey)}" placeholder="AIza..." />
+          <label class="form-label">总结方式</label>
+          <select class="form-select" id="geminiSummaryModeSelect">
+            <option value="web" ${cfg.summaryMode === 'web' ? 'selected' : ''}>使用 Gemini 网页版（Pro 会员 · 仅复制不自动跳转）</option>
+            <option value="api" ${cfg.summaryMode !== 'web' ? 'selected' : ''}>使用 Gemini API（后台自动生成）</option>
+          </select>
         </div>
-        <div class="form-group">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <label class="form-label" style="margin-bottom:0;">选择模型</label>
-            <button type="button" class="link-more" id="fetchGeminiModelsBtn" style="font-size:12px;">↻ 拉取账号可用模型</button>
+        <div id="geminiApiFieldsGroup" class="${cfg.summaryMode === 'web' ? 'hidden' : ''}">
+          <div class="form-group">
+            <label class="form-label">Gemini API Key（仅保存在当前浏览器本地）</label>
+            <input type="password" class="form-input" id="geminiKeyInput" value="${escapeHtml(cfg.apiKey)}" placeholder="AIza..." />
           </div>
-          <select class="form-select" id="geminiModelSelect">${modelOptions}</select>
-        </div>
-        <div class="form-group ${isPreset ? 'hidden' : ''}" id="geminiCustomModelGroup">
-          <label class="form-label">自定义模型 ID</label>
-          <input type="text" class="form-input" id="geminiCustomModelInput" value="${!isPreset ? escapeHtml(cfg.model) : ''}" placeholder="例如：gemini-3.5-flash-lite" />
+          <div class="form-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <label class="form-label" style="margin-bottom:0;">选择模型</label>
+              <button type="button" class="link-more" id="fetchGeminiModelsBtn" style="font-size:12px;">↻ 拉取账号可用模型</button>
+            </div>
+            <select class="form-select" id="geminiModelSelect">${modelOptions}</select>
+          </div>
+          <div class="form-group ${isPreset ? 'hidden' : ''}" id="geminiCustomModelGroup">
+            <label class="form-label">自定义模型 ID</label>
+            <input type="text" class="form-input" id="geminiCustomModelInput" value="${!isPreset ? escapeHtml(cfg.model) : ''}" placeholder="例如：gemini-3.5-flash-lite" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">思考深度（Thinking Level）</label>
+            <select class="form-select" id="geminiThinkingSelect">${thinkingOptions}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">接口地址（可选，使用中转/代理时可修改）</label>
+            <input type="text" class="form-input" id="geminiBaseUrlInput" value="${escapeHtml(cfg.baseUrl)}" placeholder="https://generativelanguage.googleapis.com" />
+          </div>
         </div>
         <div class="form-group">
-          <label class="form-label">思考深度（Thinking Level）</label>
-          <select class="form-select" id="geminiThinkingSelect">${thinkingOptions}</select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">接口地址（可选，使用中转/代理时可修改）</label>
-          <input type="text" class="form-input" id="geminiBaseUrlInput" value="${escapeHtml(cfg.baseUrl)}" placeholder="https://generativelanguage.googleapis.com" />
-        </div>
-      </div>
-      <div class="form-group">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-          <label class="form-label" style="margin-bottom:0;">提示词类别（Prompt）</label>
-          <div class="filter-tabs" id="promptCatTabs">${catTabsHtml}</div>
-        </div>
-        <textarea class="form-textarea" id="geminiPromptInput" style="min-height:118px;">${escapeHtml(getActivePrompt(editingCat))}</textarea>
-        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
-          <button type="button" class="link-more" id="resetGeminiPromptBtn" style="font-size:12px;">恢复该类默认提示词</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <label class="form-label" style="margin-bottom:0;">提示词类别（Prompt）</label>
+            <div class="filter-tabs" id="promptCatTabs">${catTabsHtml}</div>
+          </div>
+          <textarea class="form-textarea" id="geminiPromptInput" style="min-height:118px;">${escapeHtml(getActivePrompt(editingCat))}</textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+            <button type="button" class="link-more" id="resetGeminiPromptBtn" style="font-size:12px;">恢复该类默认提示词</button>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -385,6 +391,8 @@ function openGeminiSettingsModal(onSaved) {
       </div>
     `,
     onBind: (close) => {
+      const hideAiToggle = document.getElementById('geminiHideAiToggle');
+      const allAiSettingsGroup = document.getElementById('geminiAllAiSettingsGroup');
       const modeSelect = document.getElementById('geminiSummaryModeSelect');
       const apiFieldsGroup = document.getElementById('geminiApiFieldsGroup');
       const selectEl = document.getElementById('geminiModelSelect');
@@ -393,6 +401,10 @@ function openGeminiSettingsModal(onSaved) {
       const fetchBtn = document.getElementById('fetchGeminiModelsBtn');
       const promptInput = document.getElementById('geminiPromptInput');
       const promptCatTabs = document.getElementById('promptCatTabs');
+
+      hideAiToggle.addEventListener('change', () => {
+        allAiSettingsGroup.classList.toggle('hidden', hideAiToggle.checked);
+      });
 
       modeSelect.addEventListener('change', () => {
         apiFieldsGroup.classList.toggle('hidden', modeSelect.value === 'web');
@@ -463,6 +475,7 @@ function openGeminiSettingsModal(onSaved) {
 
       document.getElementById('gCancel').addEventListener('click', close);
       document.getElementById('gSave').addEventListener('click', () => {
+        const hideAiSettings = hideAiToggle.checked;
         const summaryMode = modeSelect.value;
         const apiKey = document.getElementById('geminiKeyInput').value.trim();
         const model =
@@ -473,6 +486,7 @@ function openGeminiSettingsModal(onSaved) {
         draftTemplates[editingCat] = promptInput.value.trim();
         const baseUrl = document.getElementById('geminiBaseUrlInput').value.trim() || 'https://generativelanguage.googleapis.com';
         saveGeminiConfig({
+          hideAiSettings,
           summaryMode,
           apiKey,
           model,
@@ -481,9 +495,9 @@ function openGeminiSettingsModal(onSaved) {
           promptTemplates: draftTemplates,
           baseUrl,
         });
-        showToast('Gemini 配置已保存');
+        showToast(hideAiSettings ? '已隐藏所有 AI 总结设置' : 'Gemini 配置已保存');
         close();
-        if ((summaryMode === 'web' || apiKey) && onSaved) onSaved();
+        if (!hideAiSettings && (summaryMode === 'web' || apiKey) && onSaved) onSaved();
       });
     },
   });
@@ -1603,6 +1617,10 @@ viewContainer.addEventListener('contextmenu', (e) => {
   if (!book) return;
 
   contextBookId = bookId;
+  const summarizeItem = bookContextMenu.querySelector('[data-book-action="summarize-book"]');
+  if (summarizeItem) {
+    summarizeItem.classList.toggle('hidden', getGeminiConfig().hideAiSettings);
+  }
   bookContextMenuTitle.textContent = `《${book.title}》 · 当前：${book.status === 'finished' ? '已读' : '在读'}`;
   bookContextMenu.classList.remove('hidden');
 
@@ -1681,6 +1699,10 @@ async function extractWholeBookText(book) {
 
 async function runWholeBookSummary(book, categoryId, forceWeb = false) {
   const cfg = getGeminiConfig();
+  if (cfg.hideAiSettings) {
+    showToast('AI 总结设置已隐藏，可在「章节笔记 → Gemini 配置」中重新开启');
+    return;
+  }
   const useWeb = forceWeb || cfg.summaryMode === 'web';
   if (!useWeb && !cfg.apiKey) {
     showToast('请先配置 Gemini API Key，或切换为「网页版 Pro 联动」');
@@ -1713,19 +1735,16 @@ async function runWholeBookSummary(book, categoryId, forceWeb = false) {
       return;
     }
 
-    const copyPrompt = async (openTab = false) => {
+    const copyPrompt = async () => {
       try {
         await navigator.clipboard.writeText(promptStr);
-        showToast('已复制「提示词 + 全书内容」，去 Gemini 网页版粘贴即可');
+        showToast('已复制「提示词 + 全书内容」到剪贴板，未自动跳转网页');
       } catch (_) {
         showToast('自动复制受限，请点下方「重新复制提示词与原文」');
       }
-      if (openTab) {
-        window.open('https://gemini.google.com/app', '_blank', 'noopener');
-      }
     };
 
-    copyPrompt(true);
+    copyPrompt();
 
     openModal({
       title: `✦ 网页版 Pro 总结：《${book.title}》`,
@@ -1735,10 +1754,9 @@ async function runWholeBookSummary(book, categoryId, forceWeb = false) {
           <div class="filter-tabs" id="bookSummaryCatTabs">${catTabsHtml}</div>
         </div>
         <div style="background:rgba(88,116,83,0.08);border:1px solid rgba(88,116,83,0.22);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--ink-secondary);line-height:1.6;margin-bottom:12px;">
-          已自动复制「提示词 + 全书目录与核心内容」并打开 <strong>Gemini 网页版</strong>：在对话窗口 <strong>Ctrl + V</strong> 发送，用 Pro 模型生成后粘贴到下方保存即可。
+          已自动复制「提示词 + 全书目录与核心内容」到剪贴板（默认不自动跳转 Gemini 页面）。如需使用，请自行在对话窗口粘贴发送，将生成结果粘贴到下方保存即可。
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             <button type="button" class="btn-secondary" id="bookWebRecopy" style="padding:4px 10px;font-size:12px;">📋 重新复制提示词与原文</button>
-            <button type="button" class="btn-secondary" id="bookWebOpen" style="padding:4px 10px;font-size:12px;">↗ 打开 Gemini 网页版</button>
           </div>
         </div>
         <div class="form-group">
@@ -1767,10 +1785,7 @@ async function runWholeBookSummary(book, categoryId, forceWeb = false) {
           saveGeminiConfig({ promptCategory: nextCat });
           runWholeBookSummary(book, nextCat, true);
         });
-        document.getElementById('bookWebRecopy').addEventListener('click', () => copyPrompt(false));
-        document.getElementById('bookWebOpen').addEventListener('click', () => {
-          window.open('https://gemini.google.com/app', '_blank', 'noopener');
-        });
+        document.getElementById('bookWebRecopy').addEventListener('click', () => copyPrompt());
         const mdInput = document.getElementById('bookWebImportMdInput');
         document.getElementById('bookWebImportMdBtn').addEventListener('click', () => mdInput.click());
         mdInput.addEventListener('change', async (e) => {

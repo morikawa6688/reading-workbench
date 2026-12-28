@@ -1,24 +1,60 @@
 """Local threaded static server with no-cache headers and local file storage API."""
+import argparse
 import http.server
 import json
 import os
 import re
+import signal
 import sys
 import threading
+import time
+import urllib.request
+import webbrowser
 from pathlib import Path
 from urllib.parse import urlparse
 
 PORT = 5173
 HOST = "127.0.0.1"
 
-BASE_DIR = Path(__file__).resolve().parent
-RESOURCES_DIR = BASE_DIR / "resources"
+
+def get_static_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            return Path(meipass).resolve()
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+def get_default_resources_dir(static_dir: Path) -> Path:
+    env_dir = os.environ.get("RW_DATA_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser().resolve()
+    if getattr(sys, "frozen", False):
+        if sys.platform == "darwin":
+            return Path.home() / "Library" / "Application Support" / "ReadingWorkbench" / "resources"
+        if os.name == "nt":
+            local_app_data = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+            return Path(local_app_data) / "ReadingWorkbench" / "resources"
+    return static_dir / "resources"
+
+
+BASE_DIR = get_static_dir()
+RESOURCES_DIR = get_default_resources_dir(BASE_DIR)
 BOOKS_DIR = RESOURCES_DIR / "books"
 FONTS_DIR = RESOURCES_DIR / "fonts"
 STATE_FILE = RESOURCES_DIR / "state.json"
 
 STATE_LOCK = threading.Lock()
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,120}$")
+
+
+def configure_resources_dir(resources_dir: Path):
+    global RESOURCES_DIR, BOOKS_DIR, FONTS_DIR, STATE_FILE
+    RESOURCES_DIR = resources_dir.expanduser().resolve()
+    BOOKS_DIR = RESOURCES_DIR / "books"
+    FONTS_DIR = RESOURCES_DIR / "fonts"
+    STATE_FILE = RESOURCES_DIR / "state.json"
 
 
 def ensure_storage_dirs():
@@ -216,17 +252,88 @@ class SingleInstanceServer(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
 
-if __name__ == "__main__":
+def is_workbench_running(host: str, port: int, timeout: float = 0.8) -> bool:
+    url = f"http://{host}:{port}/api/storage/health"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            if resp.status != 200:
+                return False
+            data = json.loads(resp.read().decode("utf-8"))
+            return bool(data.get("ok"))
+    except Exception:
+        return False
+
+
+def open_browser_when_ready(host: str, port: int):
+    url = f"http://{host}:{port}"
+    for _ in range(50):
+        if is_workbench_running(host, port, timeout=0.3):
+            webbrowser.open(url)
+            return
+        time.sleep(0.1)
+    webbrowser.open(url)
+
+
+def main(default_open_browser: bool = False):
+    parser = argparse.ArgumentParser(description="Reading Workbench local server")
+    parser.add_argument("--host", default=HOST, help="Host to bind (default: 127.0.0.1)")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("RW_PORT", PORT)),
+        help=f"Port to bind (default: {PORT})",
+    )
+    parser.add_argument("--data-dir", default="", help="Override writable resources directory")
+    parser.add_argument("--open-browser", action="store_true", help="Open default browser when ready")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open browser automatically")
+    args = parser.parse_args()
+
+    if args.data_dir:
+        configure_resources_dir(Path(args.data_dir))
+
+    open_browser = (default_open_browser or args.open_browser) and not args.no_browser
+    url = f"http://{args.host}:{args.port}"
+
     ensure_storage_dirs()
     try:
-        httpd = SingleInstanceServer((HOST, PORT), WorkbenchHandler)
-    except OSError:
-        print(f"Server is already running at http://{HOST}:{PORT}", flush=True)
-        sys.exit(0)
-    print(f"Serving at http://{HOST}:{PORT} (threaded, no-cache, resources={RESOURCES_DIR})", flush=True)
+        httpd = SingleInstanceServer((args.host, args.port), WorkbenchHandler)
+    except OSError as exc:
+        if is_workbench_running(args.host, args.port):
+            print(f"Reading Workbench is already running at {url}", flush=True)
+            if open_browser:
+                webbrowser.open(url)
+            sys.exit(0)
+        print(f"Failed to start server at {url}: {exc}", file=sys.stderr, flush=True)
+        sys.exit(1)
+
+    shutdown_event = threading.Event()
+
+    def handle_signal(signum, _frame):
+        if not shutdown_event.is_set():
+            shutdown_event.set()
+            threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            signal.signal(sig, handle_signal)
+        except (ValueError, OSError):
+            pass
+
+    print(f"Reading Workbench is running at {url}", flush=True)
+    print(f"Data folder: {RESOURCES_DIR}", flush=True)
+    print("Close this window or press Ctrl+C to stop.", flush=True)
+
+    if open_browser:
+        threading.Thread(target=open_browser_when_ready, args=(args.host, args.port), daemon=True).start()
+
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         httpd.server_close()
+        print("Server stopped.", flush=True)
+
+
+if __name__ == "__main__":
+    main(default_open_browser=False)

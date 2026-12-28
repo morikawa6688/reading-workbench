@@ -27,14 +27,39 @@
 
 ---
 
-## 环境要求
+## 直接下载运行（推荐，免装 Python）
+
+无需安装 Python 环境，前往本仓库的 [GitHub Releases](https://github.com/morikawa6688/reading-workbench/releases) 页面下载对应系统的压缩包，解压后双击即可使用：
+
+- **macOS（Apple Silicon / arm64）**：下载 `ReadingWorkbench-macOS-arm64.zip`，解压得到 `ReadingWorkbench.app`（建议拖入「应用程序」文件夹）。双击启动后会自动打开浏览器，顶部菜单栏和 Dock 会出现图标，可通过菜单栏或 `⌘Q` 随时打开页面、打开数据目录或安全退出。
+- **Windows（64 位）**：下载 `ReadingWorkbench-Windows-x64.zip`，解压得到 `ReadingWorkbench.exe`。双击启动后会弹出控制台窗口并自动打开浏览器；关闭该窗口或按 `Ctrl+C` 即可停止服务。
+
+### 首次打开的安全提示处理
+
+由于打包版本暂未购买商业代码签名证书，首次打开时系统可能会弹出安全提醒，按以下方式放行即可：
+
+- **macOS**：若提示「无法验证开发者」或「已损坏」，可先在应用图标上右键 →「打开」并确认；若仍被拦截，前往「系统设置 → 隐私与安全性」下滑点击「仍要打开」。
+- **Windows**：若弹出 Windows SmartScreen「Windows 已保护你的电脑」，点击「更多信息」→「仍要运行」。
+
+### 打包版数据保存位置
+
+升级或替换新版应用时，你的书籍、笔记与配置会被保留在以下目录中：
+
+- **macOS**：`~/Library/Application Support/ReadingWorkbench/resources`
+- **Windows**：`%LOCALAPPDATA%\ReadingWorkbench\resources`
+
+> 如果你更习惯从源码运行（或不想看到系统安全提示），也可以继续使用下方「从源码启动」方式（点击页面右上角 `Code → Download ZIP` 下载源码解压即可）。
+
+---
+
+## 环境要求（从源码运行）
 
 - **Python 3.8+**（仅使用标准库，无需额外 `pip install` 依赖）
 - 现代浏览器（Chrome / Edge / Firefox / Safari）
 
 ---
 
-## 快速开始
+## 快速开始（从源码启动）
 
 ### 方式一：Windows 一键启动
 双击项目根目录下的 `start.bat`，会自动启动本地服务并打开浏览器。
